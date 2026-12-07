@@ -67,18 +67,36 @@
         </ul>
       </nav>
 
-      <button
-        class="mobile-menu-toggle"
-        id="mobile-menu-toggle"
-        type="button"
-        aria-label="Toggle navigation menu"
-        aria-expanded="false"
-        aria-controls="nav-list"
-      >
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-      </button>
+      <div class="header-actions">
+        <button
+          class="bag-btn"
+          id="bag-toggle-btn"
+          type="button"
+          aria-label="Open pickup order bag"
+          aria-controls="order-drawer"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M6 8h12l-1 12H7L6 8z" stroke-linejoin="round" />
+            <path d="M9 8V6a3 3 0 0 1 6 0v2" stroke-linecap="round" />
+          </svg>
+          <span class="bag-label">Bag</span>
+          <span class="bag-badge" id="bag-badge">0</span>
+        </button>
+
+        <button
+          class="mobile-menu-toggle"
+          id="mobile-menu-toggle"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-list"
+        >
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -234,6 +252,7 @@
               Double-shot Ethiopian espresso, steamed velvety oat or whole milk, raw wildflower honey,
               and Ceylon cinnamon dust.
             </p>
+            <button type="button" class="add-to-order-btn">Add to Order</button>
           </article>
 
           <article class="menu-card reveal" data-category="coffee">
@@ -246,6 +265,7 @@
               Rich ristretto pulled from our Colombia Huila roast with silky micro-foam in a warm
               6 oz ceramic cup.
             </p>
+            <button type="button" class="add-to-order-btn">Add to Order</button>
           </article>
 
           <article class="menu-card reveal" data-category="coffee">
@@ -258,6 +278,7 @@
               Hand-poured to order for clarity and brightness. Tasting notes of bergamot, white peach,
               and toasted almond.
             </p>
+            <button type="button" class="add-to-order-btn">Add to Order</button>
           </article>
 
           <article class="menu-card reveal" data-category="coffee">
@@ -269,6 +290,7 @@
             <p class="menu-item-desc">
               Equal parts bold double espresso and lightly textured warm milk for a balanced, caramel-sweet finish.
             </p>
+            <button type="button" class="add-to-order-btn">Add to Order</button>
           </article>
 
           <!-- Tea & Cold Drinks -->
@@ -282,6 +304,7 @@
               First-harvest Uji matcha hand-whisked over crystal ice with creamy oat milk and a hint
               of Madagascar vanilla.
             </p>
+            <button type="button" class="add-to-order-btn">Add to Order</button>
           </article>
 
           <article class="menu-card reveal" data-category="cold">
@@ -293,6 +316,7 @@
             <p class="menu-item-desc">
               Slow-steeped Guatemalan cold brew topped with sea-salt caramel cold foam and dark cocoa nibs.
             </p>
+            <button type="button" class="add-to-order-btn">Add to Order</button>
           </article>
 
           <article class="menu-card reveal" data-category="cold">
@@ -304,6 +328,7 @@
             <p class="menu-item-desc">
               Botanical infusion of organic hibiscus petals, blood orange peel, and crushed cardamom over ice.
             </p>
+            <button type="button" class="add-to-order-btn">Add to Order</button>
           </article>
 
           <!-- Artisanal Pastries -->
@@ -317,6 +342,7 @@
               72-hour fermented dough laminated with French-style cultured butter for shatteringly crisp,
               honeycomb layers.
             </p>
+            <button type="button" class="add-to-order-btn">Add to Order</button>
           </article>
 
           <article class="menu-card reveal" data-category="pastry">
@@ -328,6 +354,7 @@
             <p class="menu-item-desc">
               Brioche dough braided with freshly ground green cardamom, brown butter, and pearl sugar glaze.
             </p>
+            <button type="button" class="add-to-order-btn">Add to Order</button>
           </article>
 
           <article class="menu-card reveal" data-category="pastry">
@@ -339,6 +366,7 @@
             <p class="menu-item-desc">
               Flaky golden pastry wrapped around two batons of single-origin dark chocolate, served warm.
             </p>
+            <button type="button" class="add-to-order-btn">Add to Order</button>
           </article>
 
           <!-- Light Bites -->
@@ -352,6 +380,7 @@
               Thick-cut country sourdough, smashed avocado, pickled shallots, toasted sesame dukkah,
               and lemon olive oil.
             </p>
+            <button type="button" class="add-to-order-btn">Add to Order</button>
           </article>
 
           <article class="menu-card reveal" data-category="bites">
@@ -363,6 +392,7 @@
             <p class="menu-item-desc">
               Toasted house brioche layered with aged Gruyère, caramelized onions, and rosemary-thyme butter.
             </p>
+            <button type="button" class="add-to-order-btn">Add to Order</button>
           </article>
         </div>
       </div>
@@ -781,6 +811,67 @@
       <figcaption id="lightbox-caption"></figcaption>
     </figure>
   </div>
+
+  <!-- ==================== PICKUP ORDER DRAWER ==================== -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside
+    class="order-drawer"
+    id="order-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="order-drawer-title"
+    aria-hidden="true"
+  >
+    <div class="drawer-header">
+      <div>
+        <h2 id="order-drawer-title">Your Pickup Order</h2>
+        <p class="drawer-subtitle">Freshly prepared for counter pickup</p>
+      </div>
+      <button
+        type="button"
+        class="drawer-close"
+        id="drawer-close-btn"
+        aria-label="Close pickup order bag"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-empty" id="drawer-empty">
+        <p class="empty-title">Your order bag is empty</p>
+        <p class="empty-desc">
+          Explore our coffee, tea, and freshly baked pastries to start a simulated pickup order.
+        </p>
+        <a href="#menu" class="btn btn-primary" id="drawer-browse-btn">Browse Menu</a>
+      </div>
+
+      <ul class="order-items" id="order-items" aria-label="Selected menu items"></ul>
+    </div>
+
+    <div class="drawer-footer">
+      <div class="pickup-time-group">
+        <label for="pickup-time">Pickup Time</label>
+        <select id="pickup-time" name="pickup-time">
+          <option value="">Select a pickup window...</option>
+          <option value="In 15 minutes">In 15 minutes</option>
+          <option value="In 30 minutes">In 30 minutes</option>
+          <option value="In 45 minutes">In 45 minutes</option>
+          <option value="In 1 hour">In 1 hour</option>
+        </select>
+      </div>
+
+      <div class="order-summary-row">
+        <span>Estimated Subtotal</span>
+        <strong id="order-subtotal">$0.00</strong>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-full" id="place-order-btn">
+        Submit Pickup Request
+      </button>
+      <p class="order-feedback" id="order-feedback" role="status" aria-live="polite"></p>
+    </div>
+  </aside>
 
   <script src="script.js"></script>
 </body>

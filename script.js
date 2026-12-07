@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initLiveHoursStatus();
   initFeaturedPreFill();
   initContactForm();
+  initOrderBag();
   initScrollReveal();
   updateCopyrightYear();
 });
@@ -263,4 +264,235 @@ function updateCopyrightYear() {
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
   }
+}
+
+/**
+ * Interactive Pickup Order Bag:
+ * Adds menu items, manages quantities/removals, calculates subtotal,
+ * handles drawer open/close, and simulates pickup order submission.
+ */
+function initOrderBag() {
+  const bagBtn = document.getElementById("bag-toggle-btn");
+  const bagBadge = document.getElementById("bag-badge");
+  const drawer = document.getElementById("order-drawer");
+  const backdrop = document.getElementById("drawer-backdrop");
+  const closeBtn = document.getElementById("drawer-close-btn");
+  const browseBtn = document.getElementById("drawer-browse-btn");
+  const emptyState = document.getElementById("drawer-empty");
+  const itemsList = document.getElementById("order-items");
+  const subtotalEl = document.getElementById("order-subtotal");
+  const pickupSelect = document.getElementById("pickup-time");
+  const placeOrderBtn = document.getElementById("place-order-btn");
+  const orderFeedback = document.getElementById("order-feedback");
+  const addButtons = document.querySelectorAll(".menu-card .add-to-order-btn");
+
+  if (
+    !bagBtn ||
+    !bagBadge ||
+    !drawer ||
+    !backdrop ||
+    !closeBtn ||
+    !emptyState ||
+    !itemsList ||
+    !subtotalEl ||
+    !pickupSelect ||
+    !placeOrderBtn ||
+    !orderFeedback
+  ) {
+    return;
+  }
+
+  /** @type {{ name: string, price: number, qty: number }[]} */
+  let bagItems = [];
+
+  const formatMoney = (amount) => `$${amount.toFixed(2)}`;
+
+  const openDrawer = () => {
+    drawer.classList.add("open");
+    drawer.setAttribute("aria-hidden", "false");
+    bagBtn.setAttribute("aria-expanded", "true");
+    backdrop.hidden = false;
+    document.body.style.overflow = "hidden";
+    closeBtn.focus();
+  };
+
+  const closeDrawer = () => {
+    drawer.classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+    bagBtn.setAttribute("aria-expanded", "false");
+    backdrop.hidden = true;
+    document.body.style.overflow = "";
+    bagBtn.focus();
+  };
+
+  const clearFeedback = () => {
+    orderFeedback.textContent = "";
+    orderFeedback.className = "order-feedback";
+  };
+
+  const renderBag = () => {
+    const totalQty = bagItems.reduce((sum, item) => sum + item.qty, 0);
+    const subtotal = bagItems.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+    bagBadge.textContent = String(totalQty);
+    subtotalEl.textContent = formatMoney(subtotal);
+    emptyState.hidden = bagItems.length > 0;
+    itemsList.innerHTML = "";
+
+    bagItems.forEach((item, index) => {
+      const li = document.createElement("li");
+      li.className = "order-item";
+
+      const topRow = document.createElement("div");
+      topRow.className = "order-item-top";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "order-item-name";
+      nameSpan.textContent = item.name;
+
+      const priceSpan = document.createElement("span");
+      priceSpan.className = "order-item-price";
+      priceSpan.textContent = formatMoney(item.price * item.qty);
+
+      topRow.append(nameSpan, priceSpan);
+
+      const controlsRow = document.createElement("div");
+      controlsRow.className = "order-item-controls";
+
+      const qtyGroup = document.createElement("div");
+      qtyGroup.className = "qty-group";
+
+      const decBtn = document.createElement("button");
+      decBtn.type = "button";
+      decBtn.className = "qty-btn";
+      decBtn.dataset.action = "decrease";
+      decBtn.dataset.index = String(index);
+      decBtn.setAttribute("aria-label", `Decrease quantity of ${item.name}`);
+      decBtn.textContent = "−";
+
+      const qtyVal = document.createElement("span");
+      qtyVal.className = "qty-value";
+      qtyVal.textContent = String(item.qty);
+
+      const incBtn = document.createElement("button");
+      incBtn.type = "button";
+      incBtn.className = "qty-btn";
+      incBtn.dataset.action = "increase";
+      incBtn.dataset.index = String(index);
+      incBtn.setAttribute("aria-label", `Increase quantity of ${item.name}`);
+      incBtn.textContent = "+";
+
+      qtyGroup.append(decBtn, qtyVal, incBtn);
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "remove-item-btn";
+      removeBtn.dataset.action = "remove";
+      removeBtn.dataset.index = String(index);
+      removeBtn.textContent = "Remove";
+
+      controlsRow.append(qtyGroup, removeBtn);
+      li.append(topRow, controlsRow);
+      itemsList.appendChild(li);
+    });
+  };
+
+  addButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const card = button.closest(".menu-card");
+      const titleEl = card?.querySelector(".menu-item-title");
+      const priceEl = card?.querySelector(".menu-price");
+      if (!titleEl || !priceEl) return;
+
+      const name = titleEl.textContent.trim();
+      const price = parseFloat(priceEl.textContent.replace(/[^0-9.]/g, ""));
+      if (!name || Number.isNaN(price)) return;
+
+      const existing = bagItems.find((item) => item.name === name);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        bagItems.push({ name, price, qty: 1 });
+      }
+
+      clearFeedback();
+      renderBag();
+
+      button.textContent = "Added ✓";
+      button.classList.add("added");
+      window.setTimeout(() => {
+        button.textContent = "Add to Order";
+        button.classList.remove("added");
+      }, 950);
+    });
+  });
+
+  itemsList.addEventListener("click", (event) => {
+    const target = event.target.closest("button[data-action]");
+    if (!target) return;
+
+    const index = Number(target.dataset.index);
+    const action = target.dataset.action;
+    const item = bagItems[index];
+    if (!item) return;
+
+    clearFeedback();
+
+    if (action === "increase") {
+      item.qty += 1;
+    } else if (action === "decrease") {
+      if (item.qty > 1) {
+        item.qty -= 1;
+      } else {
+        bagItems.splice(index, 1);
+      }
+    } else if (action === "remove") {
+      bagItems.splice(index, 1);
+    }
+
+    renderBag();
+  });
+
+  placeOrderBtn.addEventListener("click", () => {
+    if (bagItems.length === 0) {
+      orderFeedback.textContent = "Your bag is empty. Add an item from the menu first.";
+      orderFeedback.className = "order-feedback error";
+      return;
+    }
+
+    const pickupWindow = pickupSelect.value;
+    if (!pickupWindow) {
+      orderFeedback.textContent = "Please select a pickup time window.";
+      orderFeedback.className = "order-feedback error";
+      pickupSelect.focus();
+      return;
+    }
+
+    const totalAmount = bagItems.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const totalCount = bagItems.reduce((sum, item) => sum + item.qty, 0);
+
+    bagItems = [];
+    pickupSelect.value = "";
+    renderBag();
+
+    orderFeedback.textContent = `Simulated pickup request ready (${totalCount} item${
+      totalCount > 1 ? "s" : ""
+    }, ${formatMoney(totalAmount)}) for "${pickupWindow}". No real payment or backend order was submitted.`;
+    orderFeedback.className = "order-feedback success";
+  });
+
+  bagBtn.addEventListener("click", openDrawer);
+  closeBtn.addEventListener("click", closeDrawer);
+  backdrop.addEventListener("click", closeDrawer);
+  if (browseBtn) {
+    browseBtn.addEventListener("click", closeDrawer);
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && drawer.classList.contains("open")) {
+      closeDrawer();
+    }
+  });
+
+  renderBag();
 }
