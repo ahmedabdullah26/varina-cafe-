@@ -1726,3 +1726,8 @@ ul {
     display: none;
   }
 }
+
+/* Intentional test: temporarily break image visibility */
+img {
+    display: none !important;
+}
