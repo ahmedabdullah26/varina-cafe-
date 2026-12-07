@@ -44,6 +44,30 @@ Varina Cafe is a simple website designed to introduce a cafe, showcase its menu,
 
 
 
+
+
+\## Project Structure
+
+
+
+\- index.html - Main website
+
+\- styles.css - Website styling
+
+\- script.js - Interactive functionality
+
+\- images/ - Website images
+
+
+
+\## How to Run
+
+
+
+Open index.html in any modern web browser.
+
+
+
 \## Author
 
 
